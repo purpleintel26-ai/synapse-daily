@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form 20 Response Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3EE;
+    --ivory: #EDE8E0;
+    --warm-brown: #1A0F0A;
+    --accent: #8C4E10;
+    --muted: #4A3828;
+    --red: #8C1A1A;
+    --green: #145C30;
+    --amber: #8C4E10;
+    --border: #B8A898;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); font-family: 'DM Sans', sans-serif; color: var(--warm-brown); min-height: 100vh; padding: 32px 20px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  header { border-bottom: 2px solid var(--warm-brown); padding-bottom: 20px; margin-bottom: 32px; }
+  .court-ref { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--warm-brown); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--warm-brown); line-height: 1.2; }
+  .deadline-banner { background: #FEF3E2; border: 1.5px solid var(--accent); border-radius: 8px; padding: 14px 20px; margin-bottom: 28px; display: flex; align-items: center; gap: 12px; font-family: 'DM Mono', monospace; font-size: 13px; }
+  .deadline-banner .label { color: var(--warm-brown); }
+  .deadline-banner .date { color: var(--accent); font-weight: 500; font-size: 15px; }
+  .deadline-banner .days { margin-left: auto; color: var(--red); font-weight: 600; }
+  .progress-bar-wrap { background: var(--ivory); border-radius: 4px; height: 8px; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+  .progress-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--warm-brown); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin: 28px 0 12px; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .item { background: white; border: 1.5px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 10px; display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: start; transition: border-color 0.2s, box-shadow 0.2s; }
+  .item:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(140,78,16,0.12); }
+  .item.done { background: #F0F9F4; border-color: #6DBF9A; }
+  .item.done .item-num { background: var(--green); color: white; }
+  .item.done .item-title { text-decoration: line-through; opacity: 0.6; }
+  .item-num { width: 28px; height: 28px; border-radius: 50%; background: var(--ivory); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 600; color: var(--warm-brown); flex-shrink: 0; margin-top: 2px; }
+  .item-body { display: flex; flex-direction: column; gap: 6px; }
+  .item-title { font-size: 13.5px; font-weight: 600; color: var(--warm-brown); line-height: 1.5; }
+  .item-detail { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .item-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .tag { font-family: 'DM Mono', monospace; font-size: 10px; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+  .tag-effort-low { background: #D4EEE0; color: #0E4A26; }
+  .tag-effort-med { background: #FDECD6; color: #6B3200; }
+  .tag-effort-high { background: #FDDCDC; color: #6B0A0A; }
+  .tag-affidavit { background: #DDE4FF; color: #1A2E99; }
+  .due-tag { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); font-weight: 500; }
+  .check-btn { width: 34px; height: 34px; border-radius: 8px; border: 2px solid var(--border); background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 15px; color: var(--warm-brown); }
+  .check-btn:hover { border-color: var(--accent); background: #FEF3E2; }
+  .item.done .check-btn { background: var(--green); border-color: var(--green); color: white; }
+  .notes-input { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--warm-brown); background: var(--cream); border: 1px dashed var(--border); border-radius: 6px; padding: 8px 10px; resize: none; outline: none; transition: border-color 0.2s; min-height: 36px; }
+  .notes-input:focus { border-color: var(--accent); }
+  .notes-input::placeholder { color: var(--muted); }
+  .summary-strip { margin-top: 32px; padding: 16px 20px; background: var(--ivory); border-radius: 10px; border: 1.5px solid var(--border); font-family: 'DM Mono', monospace; font-size: 12px; display: flex; gap: 24px; flex-wrap: wrap; }
+  .summary-strip span { color: var(--muted); }
+  .summary-strip strong { color: var(--warm-brown); }
+  .amber-note { margin-top: 20px; padding: 14px 18px; background: #FEF3E2; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 13px; color: var(--warm-brown); line-height: 1.6; }
+  .callout { background: #FEF3E2; border: 1.5px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 12.5px; color: var(--warm-brown); }
+  @media (max-width: 600px) { h1 { font-size: 22px; } .item { grid-template-columns: 24px 1fr auto; gap: 10px; padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="court-ref">FS-25-00113743-0000 · Ontario Superior Court of Justice · Form 20</div>
+    <h1>Request for Information — Response Tracker</h1>
+  </header>
+  <div class="deadline-banner">
+    <div>
+      <div class="label">Response Due</div>
+      <div class="date">May 8, 2026</div>
+    </div>
+    <div class="days" id="daysLeft">Calculating...</div>
+  </div>
+  <div class="progress-label">Overall Completion</div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+  <!-- SECTION 1: START IMMEDIATELY -->
+  <div class="section-title">⚡ Start Immediately — External Requests, Long Lead Time</div>
+  <div class="item" data-id="6">
+    <div class="item-num">6</div>
+    <div class="item-body">
+      <div class="item-title">Bank Balance Confirmation Letters — all banks where you hold or held accounts</div>
+      <div class="item-detail">A letter from all major banks (BMO, Scotia, RBC, TD, CIBC) confirming account numbers, balance as of September 23, 2023, and balance as of current date.<br><br>— Visit branch or call and request a formal "Balance Confirmation Letter" for those two dates<br>— Must be on official bank letterhead, include full account numbers, signed by a bank rep<br>— Only contact banks where you actually had accounts<br>— Allow 5–10 business days per institution — start today<br>— Log: bank name, contact name, date called, reference number</div>
+      <div class="item-meta"><span class="tag tag-effort-high">Start Now</span><span class="due-tag">Request by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Banks contacted, dates, reference numbers..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="11">
+    <div class="item-num">11</div>
+    <div class="item-body">
+      <div class="item-title">Pension declaration and valuation as of September 23, 2023</div>
+      <div class="item-detail">Email CSA Group HR/pension administrator asking for a "pension valuation as of September 23, 2023" — use that exact date. Formal actuarial calculation takes 2–4 weeks. If CSA uses Manulife, Sun Life, or CAAT, contact them directly. Also request current value for comparison. Flag to Amber if it cannot arrive by May 8 — she may need to request a time extension on this item specifically.</div>
+      <div class="item-meta"><span class="tag tag-effort-high">Start Now</span><span class="due-tag">Request by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="15">
+    <div class="item-num">15</div>
+    <div class="item-body">
+      <div class="item-title">Full credit reports from Transunion AND Equifax — Sep 23, 2023 to present</div>
+      <div class="item-detail">— Transunion: transunion.ca → "Get My Free Credit Report" → order full credit file (not just the score)<br>— Equifax: equifax.ca → "Get My Free Credit Report" → order full credit disclosure report<br>— You need the full history version showing all accounts — not just the score summary<br>— Digital delivery: 3–5 business days. Do not order by mail.<br>— You need both — one from each bureau</div>
+      <div class="item-meta"><span class="tag tag-effort-high">Start Now</span><span class="due-tag">Request by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+
+  <!-- SECTION 2: BRIEF AMBER -->
+  <div class="section-title">✎ Brief Amber This Week — She Drafts These</div>
+  <div class="item" data-id="10">
+    <div class="item-num">10</div>
+    <div class="item-body">
+      <div class="item-title">Disclosure of all real properties — including alleged India properties</div>
+      <div class="item-detail">Disclosure of all real properties owned during the relationship and on September 23, 2023 by sworn affidavit, including but not limited to properties in India.<br><br>You own no properties in India — none anywhere outside the matrimonial home. Tell Amber exactly that. She drafts the sworn affidavit, you sign it at her office before a commissioner of oaths. This is their fishing expedition — a clear sworn statement closes it.</div>
+      <div class="item-meta"><span class="tag tag-affidavit">Affidavit Only</span><span class="due-tag">Brief Amber by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="16">
+    <div class="item-num">16</div>
+    <div class="item-body">
+      <div class="item-title">Rental agreement for second residence</div>
+      <div class="item-detail">A copy of the Applicant's rental agreement for his second residence.<br><br>You are currently living with Gaju — no formal rental agreement exists for that arrangement. Produce any prior agreement if one existed. For the current situation, Amber will draft a sworn statement confirming no formal agreement exists. Do not characterize this yourself — let Amber frame the language given the context of the proceedings.</div>
+      <div class="item-meta"><span class="tag tag-affidavit">Affidavit + Prior Docs</span><span class="due-tag">Brief Amber by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="5">
+    <div class="item-num">5</div>
+    <div class="item-body">
+      <div class="item-title">Loan, credit card, mortgage applications since 2023 — including income/net worth statements</div>
+      <div class="item-detail">Any application made from 2023 for a loan, line of credit, credit card or mortgage, including any statement of income or net worth provided by or for the party.<br><br>Think through: mortgage renewal, HELOC application paperwork, new credit cards, car financing. The HELOC is the sensitive one here — brief Amber before producing anything. She will advise on scope and framing given her earlier guidance on the HELOC.</div>
+      <div class="item-meta"><span class="tag tag-affidavit">Brief Amber First</span><span class="due-tag">Brief Amber by Apr 18</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="22">
+    <div class="item-num">22</div>
+    <div class="item-body">
+      <div class="item-title">Catch-all affidavit clause — for any document you cannot produce</div>
+      <div class="item-detail">If any required document is not produced, the Applicant must provide a sworn affidavit addressing: (a) whether the document ever existed; (b) when and why it left possession; (c) who currently holds it; (d) efforts made to obtain it; (e) reasons it was not produced.<br><br>As you work through all items, flag to Amber anything you cannot locate or produce early — she needs time to draft the sworn statements for each gap.</div>
+      <div class="item-meta"><span class="tag tag-affidavit">Affidavit Only</span><span class="due-tag">Amber to draft</span></div>
+      <textarea class="notes-input" placeholder="Items that need this treatment..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+
+  <!-- SECTION 3: MODERATE EFFORT -->
+  <div class="section-title">◈ Pull Together — Moderate Effort, Due Apr 30</div>
+  <div class="item" data-id="13">
+    <div class="item-num">13</div>
+    <div class="item-body">
+      <div class="item-title">Employee benefits booklet — health, dental, prescription, life insurance</div>
+      <div class="item-detail">All benefit information circulars or booklets outlining employee benefits for health care, dental care, prescription and life insurance. If unavailable, a detailed statement from the employer or group plan insurer.<br><br>Go to CSA Group's employee portal or HR intranet and download the current benefits booklet. If not online, email HR and ask for "the current group benefits summary booklet." Reference Sun Life or whichever insurer CSA uses. Standard request — HR will have it.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="14">
+    <div class="item-num">14</div>
+    <div class="item-body">
+      <div class="item-title">Salary/wage breakdown including benefits paid to non-arms-length persons since 2023</div>
+      <div class="item-detail">A statement showing breakdown of all salaries, wages, management fees, or other payments or benefits paid to or on behalf of the party and persons or corporations with whom the party does not deal at arms length since 2023.<br><br>Your T4s for 2023 and 2024 cover base salary, taxable benefits, and deductions. If CSA paid bonuses, car allowances, or management fees, they appear on your T4 or T4A. If you have any related-party arrangements, brief Amber before responding.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="17">
+    <div class="item-num">17</div>
+    <div class="item-body">
+      <div class="item-title">Bank account used to pay the mortgage — account number and institution</div>
+      <div class="item-detail">Identification of the specific bank account(s) used to pay the mortgage, including account number and financial institution.<br><br>Check your mortgage statements or online mortgage account — it will show which bank account the pre-authorized payment is drawn from. Note: bank name, account type (chequing), full account number. Amber may include this as a one-paragraph written response in the affidavit rather than a separate document.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="18">
+    <div class="item-num">18</div>
+    <div class="item-body">
+      <div class="item-title">Property tax statements — matrimonial home, time of purchase to present</div>
+      <div class="item-detail">All property tax statements for the matrimonial home and proof of payment since time of purchase to present.<br><br>Go to brampton.ca → "Pay Property Tax" → log in with your roll number → download annual tax bills. If you set up pre-authorized payment, bank statements showing annual withdrawals also count as proof. Export all PDFs and label by year.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="19">
+    <div class="item-num">19</div>
+    <div class="item-body">
+      <div class="item-title">Home insurance policies — matrimonial home, time of purchase to present</div>
+      <div class="item-detail">Home insurance policies for the matrimonial home and proof of payment since time of purchase to present.<br><br>Log into your insurer's portal (Intact, Aviva, Wawanesa, etc.) and download full policy documents plus annual renewal slips. If historical policies aren't online, call and request a "policy history letter." Bank statements showing annual premium withdrawals also serve as proof of payment.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="20">
+    <div class="item-num">20</div>
+    <div class="item-body">
+      <div class="item-title">Utility bills — matrimonial home, time of purchase to present</div>
+      <div class="item-detail">All utility bills for the matrimonial home and proof of payment since time of purchase to present.<br><br>Log into each provider's portal and download billing history: Hydro One or Toronto Hydro (electricity), Enbridge (gas), Rogers or Bell (internet/cable). All have downloadable statement history. If unavailable online, call and request email PDFs. Bank statements showing regular utility payments also count.</div>
+      <div class="item-meta"><span class="tag tag-effort-med">Moderate</span><span class="due-tag">Due Apr 30</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+
+  <!-- SECTION 4: YOU ALREADY HAVE -->
+  <div class="section-title">✦ You Already Have These — Compile by Apr 25</div>
+  <div class="callout">⚡ <strong>Do the sections above first.</strong> Come back to these once the external requests and Amber briefings are kicked off.</div>
+  <div class="item" data-id="1">
+    <div class="item-num">1</div>
+    <div class="item-body">
+      <div class="item-title">Up to date financial statement pursuant to the Family Law Rules (Form 13 / 13.1)</div>
+      <div class="item-detail">This is Form 13 or Form 13.1 — a sworn financial statement. If Amber already filed one for the Case Conference, check if it needs updating. Send her your latest paystub, current bank balances, and any new monthly expenses. She generates or updates the form, you sign it under oath before a commissioner of oaths at her office.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="2">
+    <div class="item-num">2</div>
+    <div class="item-body">
+      <div class="item-title">2023 income tax return — full T1 with all schedules and slips</div>
+      <div class="item-detail">Log into CRA My Account (canada.ca/my-cra-account) → download your 2023 T1 General return as PDF. Download all attached schedules (Schedule 1, 7, 8, 11, etc.). Also download via TurboTax or H&R Block if that's how you filed. Save all T4, T4A, T5, RRSP slips. Bundle into one folder: "2023 Tax Return Package."</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="3">
+    <div class="item-num">3</div>
+    <div class="item-body">
+      <div class="item-title">CRA Notice of Assessment (and any reassessment) — 2023</div>
+      <div class="item-detail">CRA My Account → "Tax returns" → "Notice of Assessment" → download 2023 NOA as PDF. If a reassessment was issued, it appears in your CRA "Mail" inbox — check there. If received by mail, scan it. If unsure whether a reassessment exists, check CRA My Account inbox — all CRA correspondence is stored there.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="4">
+    <div class="item-num">4</div>
+    <div class="item-body">
+      <div class="item-title">Income slips (T4s, T4As, T5s) since 2023 for unfiled tax years</div>
+      <div class="item-detail">This covers 2024 and 2025 slips if those returns haven't been filed. CRA My Account → "Tax information slips (T4 and more)" → download all slips for those years. Also check CSA Group employee portal or ADP. For T5s, check investment and savings account portals. Bundle by year: "2024 Slips," "2025 Slips."</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="7">
+    <div class="item-num">7</div>
+    <div class="item-body">
+      <div class="item-title">All bank statements — chequing, savings, RRSP, RESP, GIC, investments, pensions since 2023</div>
+      <div class="item-detail">Log into each bank portal and download monthly statements from January 2023 to present for every account: chequing, savings, RRSP, RESP (Adhvaith and Anirudh), GICs, investment accounts. RESP is important given Adhvaith's tuition context — make sure it's complete. Name files clearly: "TD Chequing Jan 2023–Apr 2026." Include joint accounts. Bundle by institution.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="8">
+    <div class="item-num">8</div>
+    <div class="item-body">
+      <div class="item-title">Credit card statements, lines of credit, personal loans since 2023</div>
+      <div class="item-detail">Log into each credit card portal (Visa, MC, Amex) and download statements from January 2023 to present. Do the same for line of credit accounts. For the HELOC — download all statements since 2023 but do NOT draw on it during proceedings (Amber's advice). Include personal loans. Name by account and date range. Bundle together.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="9">
+    <div class="item-num">9</div>
+    <div class="item-body">
+      <div class="item-title">All corroborating documents supporting the financial statement</div>
+      <div class="item-detail">Once Form 13/13.1 is updated, go line by line and ensure every figure has a supporting document. Mortgage listed → attach mortgage statement. Car payment → attach statement. Adhvaith's expenses → attach receipts. Send the financial statement to Amber and she'll flag what's missing.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="12">
+    <div class="item-num">12</div>
+    <div class="item-body">
+      <div class="item-title">Most recent paystub with year-to-date income — 2026</div>
+      <div class="item-detail">Pull your most recent paystub from CSA Group via ADP, Ceridian, or whatever payroll system CSA uses. It must show year-to-date (YTD) earnings. If paid bi-weekly, the most recent one is fine. Save as PDF: "Paystub — Most Recent [Month 2026]." Include supplemental income statements if applicable.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+  <div class="item" data-id="21">
+    <div class="item-num">21</div>
+    <div class="item-body">
+      <div class="item-title">Receipts for Adhvaith Anand's tuition fees, meal plans, and living expenses</div>
+      <div class="item-detail">All receipts paid for eldest child Adhvaith Anand's tuition fees, meal plans, and living expenses.<br><br>You've been tracking this. Pull all tuition receipts (Laurier-Waterloo), meal plan receipts, and e-transfer records for living expenses. Organize chronologically by semester/year. This is one of the stronger items in your favour — present it cleanly.</div>
+      <div class="item-meta"><span class="tag tag-effort-low">Low Effort</span><span class="due-tag">Due Apr 25</span></div>
+      <textarea class="notes-input" placeholder="Notes..."></textarea>
+    </div>
+    <button class="check-btn" onclick="toggleDone(this)">✓</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-strip">
+    <div><span>Total Items: </span><strong>21</strong></div>
+    <div><span>Completed: </span><strong id="completedCount">0</strong></div>
+    <div><span>Remaining: </span><strong id="remainingCount">21</strong></div>
+    <div><span>Deadline: </span><strong>May 8, 2026</strong></div>
+  </div>
+  <div class="amber-note">
+    <strong>⚑ Amber priority items:</strong> Items 5, 10, 16, and 22 require her guidance before you respond. Flag item 11 (pension valuation) to her immediately if it cannot arrive by May 8 — she may need to request a formal extension on that item.
+  </div>
+</div>
+
+<script>
+  const deadline = new Date('2026-05-08');
+  const today = new Date();
+  const diff = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+  document.getElementById('daysLeft').textContent = diff + ' days remaining';
+
+  const saved = JSON.parse(localStorage.getItem('form20tracker') || '{}');
+  document.querySelectorAll('.item').forEach(item => {
+    const id = item.dataset.id;
+    const notes = item.querySelector('.notes-input');
+    if (saved[id]) {
+      if (saved[id].done) item.classList.add('done');
+      if (saved[id].notes) notes.value = saved[id].notes;
+    }
+    notes.addEventListener('input', () => saveState());
+  });
+
+  function toggleDone(btn) {
+    const item = btn.closest('.item');
+    item.classList.toggle('done');
+    saveState();
+    updateProgress();
+  }
+
+  function saveState() {
+    const state = {};
+    document.querySelectorAll('.item').forEach(item => {
+      state[item.dataset.id] = {
+        done: item.classList.contains('done'),
+        notes: item.querySelector('.notes-input').value
+      };
+    });
+    try { localStorage.setItem('form20tracker', JSON.stringify(state)); } catch(e) {}
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const items = document.querySelectorAll('.item');
+    const done = document.querySelectorAll('.item.done').length;
+    const total = items.length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('completedCount').textContent = done;
+    document.getElementById('remainingCount').textContent = total - done;
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
